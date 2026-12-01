@@ -18,6 +18,13 @@ def test_get_item_not_found_returns_none(db):
 
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
+def test_mark_claimed_twice_keeps_first_claimer(sample_db):
+    """案例 6：已認領的物品不能被第二個人覆蓋。"""
+    assert repository.mark_claimed(sample_db, 1, "小明") is True
+    assert repository.mark_claimed(sample_db, 1, "小華") is False
 
+    item = repository.get_item(sample_db, 1)
+    assert item["claimer"] == "小明"
+    assert item["status"] == "已認領"
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
