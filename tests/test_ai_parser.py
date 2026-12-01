@@ -35,3 +35,25 @@ def test_parse_reply_cases(ai_reply, user_text, expected_field, expected_value):
     assert result[expected_field] == expected_value
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+# 針對沒抓到的 P-A1：物品編號必須從使用者的原話抓，不能從 AI 回覆抓
+def test_item_id_from_user_not_ai():
+    # 故意讓 AI 回覆裡有不同的數字（例如 9），使用者說的是 3 號
+    result = ai_parser.parse_reply("認領|9號|未知", "我要認領3號")
+    assert result["item_id"] == 3
+
+# 針對沒抓到的 P-A2：回覆裡有兩個類別時，必須取最早出現的那個
+def test_multiple_categories_takes_first():
+    # AI 回覆裡同時出現「雨傘」和「水壺」，程式應該抓第一個出現的「雨傘」
+    result = ai_parser.parse_reply("查詢|雨傘水壺|未知", "有人撿到雨傘或水壺嗎")
+    assert result["category"] == "雨傘"
+
+# 來自手冊「想一想」：AI 少回一欄
+def test_missing_column_in_reply():
+    result = ai_parser.parse_reply("查詢|耳機", "我的耳機不見了")
+    # 少一欄時，location 應該要是預設的 "未知"
+    assert result["location"] == "未知"
+
+# 來自手冊「想一想」：兩位數編號
+def test_two_digit_item_id():
+    result = ai_parser.parse_reply("認領|未知|未知", "我要認領12號")
+    assert result["item_id"] == 12
