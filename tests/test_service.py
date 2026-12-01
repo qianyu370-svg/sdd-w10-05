@@ -45,3 +45,32 @@ def test_search_no_match_returns_empty_list(sample_db):
     assert result["data"]["items"] == []
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+import pytest
+from service import claim, report_found
+
+# 針對 P-S1：每人上限少算一件（同一個人認領第 3 件會怎樣？）
+def test_claim_limit_exceeded(sample_db):
+    # 王小明已經認領了 1 號和 2 號（達上限 2 件）
+    claim(sample_db, 1, "王小明")
+    claim(sample_db, 2, "王小明")
+    # 他想認領第 3 件（3號）應該要失敗
+    result = claim(sample_db, 3, "王小明")
+    assert result["ok"] is False
+
+# 針對 P-S2：描述的長度限制從 50 字變成 80 字（剛好 50 字與多於 50 字）
+def test_report_description_length(db):
+    # 剛好 50 字：應該成功
+    exact_50 = "藍" * 50
+    res_50 = report_found(db, "雨傘", "圖書館", exact_50)
+    assert res_50["ok"] is True
+    
+    # 51 字：應該失敗
+    over_50 = "藍" * 51
+    res_over = report_found(db, "水壺", "餐廳", over_50)
+    assert res_over["ok"] is False
+
+# 針對 P-S3：登記時不再檢查地點是否在清單內（地點不在清單應該失敗）
+def test_report_invalid_location(db):
+    # 登記一個不在合法清單裡的地點（例如：月球）
+    result = report_found(db, "耳機", "月球", "黑色")
+    assert result["ok"] is False
