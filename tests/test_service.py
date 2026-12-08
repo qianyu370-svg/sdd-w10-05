@@ -74,3 +74,7 @@ def test_report_invalid_location(db):
     # 登記一個不在合法清單裡的地點（例如：月球）
     result = report_found(db, "耳機", "月球", "黑色")
     assert result["ok"] is False
+
+# ===== W12 第一輪 =====
+def test_w12_count_waiting(sample_db):
+    assert service.count_waiting(sample_db) == 3
