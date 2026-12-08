@@ -57,3 +57,12 @@ def test_missing_column_in_reply():
 def test_two_digit_item_id():
     result = ai_parser.parse_reply("認領|未知|未知", "我要認領12號")
     assert result["item_id"] == 12
+
+# ===== W12 第一輪 =====
+@pytest.mark.parametrize("text, expected", [
+    ("我要認領3號", "我要認領3號"),
+    ("認領12號", "認領12號"),
+    ("沒有數字", "沒有數字"),
+])
+def test_w12_to_halfwidth_digits(text, expected):
+    assert ai_parser.to_halfwidth_digits(text) == expected
